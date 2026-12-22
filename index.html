@@ -87,7 +87,7 @@ section:not(.hero){padding:64px 4vw}
 </section>
 <section id="details"><h2>Wedding Details</h2><div class="sub">婚禮詳情</div>
 <article class="card"><div class="sub">晚宴</div><div class="big">2027 . 04 . 17</div>星期六
-<p>17:30 入席　｜　18:00 準時開席</p>
+<p class="no-wrap" style="font-size:clamp(13px,3.8vw,16px)">18:00 開放入席　｜　18:30 準時開席</p>
 <div class="rule" style="color:var(--gold)">✧</div>
 <h3 class="no-wrap">玄饌海鮮宴會館</h3>
 <address class="no-wrap">臺南市安平區金城里城平路 1 號</address>
@@ -109,7 +109,7 @@ section:not(.hero){padding:64px 4vw}
 </form></section></main>
 <footer>Yue Ting &amp; Yu Ting</footer>
 <script>
-const wedding=Date.parse("2027-04-17T18:00:00+08:00");
+const wedding=Date.parse("2027-04-17T18:30:00+08:00");
 const digits=document.querySelectorAll(".tile output");
 function tick(){
  const t=Math.max(0,Math.ceil((wedding-Date.now())/1000));
