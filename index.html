@@ -225,7 +225,7 @@ form.addEventListener('submit',e=>{
   if(!navigator.onLine){fail();return}
   try{if(frame.contentWindow.location.href==='about:blank')return}catch{}
   pending=false;clearTimeout(timer);
-  words.innerHTML=attending?'謝謝您，願意為我們留下一個春日。':'謝謝您，從遠方捎來心意。<br>那天，我們會把這份溫暖帶在身旁，<br>也盼來日相聚，再與您細說。';
+  words.innerHTML=attending?'謝謝您，願意為我們留下一個春日。':'雖未相見，心意已至。<br>謝謝您，讓我們的春日更加美好。';
   form.hidden=true;receipt.hidden=false;thanks.showModal();
  });
  timer=setTimeout(fail,18000);
