@@ -69,7 +69,28 @@ section:not(.hero){padding:64px 4vw}
 .card{border-radius:130px 130px 10px 10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head>
+@media (hover:none), (pointer:coarse), (max-width:720px){
+ html{scroll-behavior:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ header{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:#fff9f1dd}
+ .hero{height:var(--cover-height,100svh)}
+}
+html.in-line header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff9f1f2}
+html.in-line{scroll-behavior:auto}
+</style>
+<script>
+if(/Line\//i.test(navigator.userAgent))document.documentElement.classList.add('in-line');
+if(!CSS.supports('height','100svh')||document.documentElement.classList.contains('in-line')){
+ let initialWidth=0;
+ function lockCover(){
+  const w=document.documentElement.clientWidth;
+  if(Math.abs(w-initialWidth)<30)return;
+  initialWidth=w;
+  document.documentElement.style.setProperty('--cover-height',window.innerHeight+'px');
+ }
+ lockCover();
+ window.addEventListener('resize',lockCover,{passive:true});
+}
+</script></head>
 <body>
 <header><a href="#home" class="logo" aria-label="回到封面">Y <i>&amp;</i> Y</a>
 <nav><a href="#about">關於我們</a><a href="#details">婚禮詳情</a><a class="reply" href="#rsvp"><svg width="17" height="14" viewBox="0 0 20 16" fill="none" stroke="currentColor"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M2 3l8 6 8-6"/></svg>出席回函</a></nav></header>
@@ -93,7 +114,7 @@ section:not(.hero){padding:64px 4vw}
 <address class="no-wrap">臺南市安平區金城里城平路 1 號</address>
 <details><summary>交通指引與停車資訊</summary>
 <p>會館設有免費停車場與無障礙停車位。</p>
-<p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=臺南市安平區金城里城平路1號">開啟 Google 地圖導航 ↗</a></p></details></article></section>
+<p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=玄饌海鮮宴會館&amp;destination_place_id=ChIJZUQbv6zYbTQRHKbK86oUq_Q">導航至玄饌海鮮宴會館 ↗</a></p></details></article></section>
 <section id="rsvp"><h2>RSVP</h2><div class="sub">出席回函</div>
 <iframe hidden name="responseFrame" title="回函傳送"></iframe>
 <form method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSfzsCvUHQK0DcqsRdSahuGCFp2WES0a0CjehUv5GeKoDWdS_A/formResponse" target="responseFrame" autocomplete="off">
