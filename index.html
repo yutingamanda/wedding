@@ -76,6 +76,29 @@ section:not(.hero){padding:64px 4vw}
 }
 html.in-line header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff9f1f2}
 html.in-line{scroll-behavior:auto}
+
+#thanks{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;color:#fffaf1;background:#664737;overscroll-behavior:contain}
+#thanks[open]{display:block}
+body:has(#thanks[open]){overflow:hidden}
+.letter{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:36px 12px max(5vh,env(safe-area-inset-bottom));background:linear-gradient(180deg,#30160806 18%,#2d150f44 42%,#29120fc4 81%,#24120fda);text-shadow:0 1px 9px #48221680}
+.letter h2{color:#fff2db;font-size:clamp(47px,8vh,96px);margin:0 0 8px}
+.letter .rule{font-size:12px;letter-spacing:.22em;color:#ffdfb6}
+.letter p{font-size:clamp(15px,2.1vh,22px);line-height:2;letter-spacing:.07em;margin:18px 0}
+.letter em{font:italic 500 25px var(--en)}
+.letter button,#showCard{width:auto;padding:9px 28px;font-size:14px}
+.letter button{margin-top:22px;border:1px solid #fffa;background:#fff1;color:white}
+.letter button:hover{background:#fff3}
+#receipt{margin:32px auto}
+@media(prefers-reduced-motion:no-preference){#thanks[open]{animation:reveal .55s ease-out}@keyframes reveal{from{opacity:0}to{opacity:1}}}
+
+#thanks{background-image:url("sunset-I.png");background-size:cover;background-position:50% 50%}
+.letter{background:linear-gradient(transparent 34%,#29130b20 48%,#2f170db5 73%,#30180fe0)}
+#words{font-size:clamp(14px,4vw,20px);letter-spacing:.04em}
+@media(min-aspect-ratio:1/1){
+#thanks{background-size:55% auto;background-repeat:no-repeat;background-position:left 32%;background-color:#41281e}
+.letter{padding:28px 1% 28px 52%;justify-content:center;background:linear-gradient(90deg,transparent 26%,#41281e 55%)}
+#words{font-size:clamp(14px,2.2vw,21px)}
+}
 </style>
 <script>
 if(/Line\//i.test(navigator.userAgent))document.documentElement.classList.add('in-line');
@@ -116,7 +139,7 @@ if(!CSS.supports('height','100svh')||document.documentElement.classList.contains
 <p>會館設有免費停車場與無障礙停車位。</p>
 <p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=玄饌海鮮宴會館&amp;destination_place_id=ChIJZUQbv6zYbTQRHKbK86oUq_Q">導航至玄饌海鮮宴會館 ↗</a></p></details></article></section>
 <section id="rsvp"><h2>RSVP</h2><div class="sub">出席回函</div>
-<iframe hidden name="responseFrame" title="回函傳送"></iframe>
+
 <form method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSfzsCvUHQK0DcqsRdSahuGCFp2WES0a0CjehUv5GeKoDWdS_A/formResponse" target="responseFrame" autocomplete="off">
 <label>姓名<span>NAME</span><input required name="entry.946141135" placeholder="請填寫姓名" pattern=".*\S.*"></label>
 <label>與新人關係<span>RELATIONSHIP</span><select required name="entry.58944858"><option value="" disabled selected>請選擇您的關係</option><option>男方親友</option><option>女方親友</option></select></label>
@@ -127,7 +150,16 @@ if(!CSS.supports('height','100svh')||document.documentElement.classList.contains
 <button type="submit">送出回函</button>
 <div id="status" role="status"></div>
 <a id="fallback" hidden href="https://docs.google.com/forms/d/e/1FAIpQLSfzsCvUHQK0DcqsRdSahuGCFp2WES0a0CjehUv5GeKoDWdS_A/viewform" target="_blank" rel="noopener">開啟 Google 表單 ↗</a>
-</form></section></main>
+</form>
+<div id="receipt" hidden>您的回函已送出，謝謝您。<br><button type="button" id="showCard">重看謝卡</button></div>
+<dialog id="thanks" aria-labelledby="gratitude" aria-describedby="words">
+<div class="letter">
+<h2 id="gratitude" lang="en">Thank You</h2>
+<div class="rule">回函已送出</div>
+<p id="words"></p>
+<em>Yue Ting &amp; Yu Ting</em>
+<button type="button" id="backHome" autofocus>返回邀請函</button>
+</div></dialog></section></main>
 <footer>Yue Ting &amp; Yu Ting</footer>
 <script>
 const wedding=Date.parse("2027-04-17T18:30:00+08:00");
@@ -145,17 +177,35 @@ function updateMeal(){
  if(meal.disabled)meal.selectedIndex=0;
 }
 form.addEventListener("input",updateMeal);
-let pending=false,timer;
-function finish(message){
+
+const thanks=document.querySelector('#thanks'),receipt=document.querySelector('#receipt');
+const words=document.querySelector('#words');
+
+document.querySelector('#showCard').onclick=()=>thanks.showModal();
+document.querySelector('#backHome').onclick=()=>{thanks.close();document.querySelector('#home').scrollIntoView({behavior:'instant'})};
+let pending=false,timer,attending;
+function fail(){
  if(!pending)return;
- pending=false;clearTimeout(timer);msg.textContent=message;link.hidden=false;
- btn.disabled=false;btn.textContent="重新送出回函";
+ pending=false;clearTimeout(timer);link.hidden=false;
+ msg.textContent='尚未確認送達，請先與我們聯繫，以免重複填寫。';
+ btn.disabled=false;btn.textContent='再次嘗試';
 }
-form.addEventListener("submit",e=>{
- if(pending||!navigator.onLine){e.preventDefault();if(!navigator.onLine)msg.textContent="請確認網路連線後再送出。";return}
- pending=true;btn.disabled=true;msg.textContent="正在傳送回函…";link.hidden=true;
- timer=setTimeout(()=>finish("尚未收到回應，請確認網路連線或開啟原表單。"),18000);
+form.addEventListener('submit',e=>{
+ if(pending||form.hidden||!navigator.onLine){e.preventDefault();if(!navigator.onLine)msg.textContent='目前沒有網路連線，請連線後再送出。';return}
+ attending=Number(form.elements['entry.1035555740'].value)>0;
+ const frame=document.createElement('iframe');
+ frame.hidden=true;frame.name='reply'+Date.now();frame.title='回函傳送';
+ form.target=frame.name;document.body.append(frame);
+ pending=true;btn.disabled=true;msg.textContent='正在傳送回函…';link.hidden=true;
+ frame.addEventListener('load',()=>{
+  if(!pending||frame.name!==form.target)return;
+  if(!navigator.onLine){fail();return}
+  try{if(frame.contentWindow.location.href==='about:blank')return}catch{}
+  pending=false;clearTimeout(timer);
+  words.innerHTML=attending?'謝謝您，願意為我們留下一個春日。':'謝謝您，從遠方捎來心意。<br>那天，我們會把這份溫暖帶在身旁，<br>也盼來日相聚，再與您細說。';
+  form.hidden=true;receipt.hidden=false;thanks.showModal();
+ });
+ timer=setTimeout(fail,18000);
 });
-document.querySelector("iframe").addEventListener("load",()=>finish("已嘗試送出回函。此頁無法確認 Google 是否收件，如有疑問請聯絡新人。"));
 </script></body></html>
 
