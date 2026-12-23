@@ -51,6 +51,7 @@ details[open] summary:after{content:"−"}
 details a,#fallback{text-decoration:underline;text-underline-offset:5px;color:var(--gold)}
 #rsvp{background:#f5e9df}
 form{border-radius:16px;text-align:left}
+label[hidden]{display:none}
 label{display:block;margin-bottom:22px;font-weight:500}
 label span{font:500 13px var(--en);letter-spacing:.13em;margin-left:8px;color:var(--gold)}
 input,select,textarea,button{width:100%;font:400 16px/1.6 "Noto Serif TC",serif;border:1px solid #dac9ba;border-radius:7px;padding:12px;color:inherit;background:#fffcf9;margin-top:7px}
@@ -171,12 +172,21 @@ function tick(){
 }
 tick();setInterval(tick,1000);
 const form=document.forms[0],btn=form.querySelector("button"),msg=document.querySelector("#status"),link=document.querySelector("#fallback");
-const meal=form.elements["entry.1569652004"];
-function updateMeal(){
- meal.disabled=form.elements["entry.1035555740"].value==="0";
- if(meal.disabled)meal.selectedIndex=0;
+const guests=form.elements['entry.1035555740'];
+const meal=form.elements['entry.1569652004'];
+const chairs=form.elements['entry.1658712618'];
+function updateAttendance(){
+ const absent=guests.valueAsNumber===0;
+ for(const field of [meal,chairs]){
+  field.closest('label').hidden=absent;
+  field.disabled=absent;
+  if(absent)field.value='';
+ }
 }
-form.addEventListener("input",updateMeal);
+guests.addEventListener('input',updateAttendance);
+guests.addEventListener('change',updateAttendance);
+window.addEventListener('pageshow',updateAttendance);
+updateAttendance();
 
 const thanks=document.querySelector('#thanks'),receipt=document.querySelector('#receipt');
 const words=document.querySelector('#words');
